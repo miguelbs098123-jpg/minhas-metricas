@@ -1,0 +1,8 @@
+{
+  "appId": "com.minhasmetricas.app",
+  "appName": "Minhas Métricas",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
