@@ -1,0 +1,58 @@
+name: Gerar APK Minhas Metricas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Preparar arquivos do aplicativo
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.json www/
+          cp service-worker.js www/
+          cp icon-192.png www/
+          cp icon-512.png www/
+          cp favicon-48.png www/
+
+      - name: Criar projeto Android
+        run: npx cap add android
+
+      - name: Sincronizar Android
+        run: npx cap sync android
+
+      - name: Gerar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minhas-Metricas-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
